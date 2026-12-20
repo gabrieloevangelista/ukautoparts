@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Estúdio de peças</title>
+<style>
+  body { margin: 0; background: #dfe5e1; font: 12px sans-serif }
+  #g { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 6px }
+  figure { margin: 0; background: #f3f5f3 }
+  img { width: 100%; display: block }
+  figcaption { padding: 2px 6px }
+</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<div id="g"></div>
+<p id="s">renderizando</p>
+<script type="module" src="/render.js"></script>

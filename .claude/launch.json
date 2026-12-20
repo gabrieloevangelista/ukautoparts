@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "ukparts", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3210 },
+    { "name": "estudio", "runtimeExecutable": "node", "runtimeArgs": ["scripts/estudio/server.mjs"], "port": 3211 }
+  ]
+}
