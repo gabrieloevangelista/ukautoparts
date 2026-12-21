@@ -17,7 +17,7 @@ Next.js store for premium makes. Customers find parts by chassis, engine or symp
 - **Makes, chassis and engines:** `src/data/vehicles.ts`. Entries with `source: "added"` were not in the client's research and need a technical review.
 - **Colours and type:** variables at the top of `src/app/globals.css`.
 - **Part images:** 3D models in `scripts/estudio/pecas.js`.
-- **Kits:** the "Kits" category in `src/data/products.ts`. Each kit lists `includes` (what is in the box) and the engines it fits. Prices are empty until the shop sets them, and the contents need a check by someone who knows the parts before the shop quotes them. Kit pictures are made by `scripts/kits.mjs` from the shop's own renders.
+- **Kits:** the "Kits" category in `src/data/products.ts`. Each kit lists `includes` (what is in the box) and the engines it fits. They show a typical UK price from eBay UK listings (`src/data/prices.ts`) until the shop sets its own, and the contents need a check by someone who knows the parts before the shop quotes them. Kit pictures are made by `scripts/kits.mjs` from the shop's own renders.
 
 ## Registration lookup
 Copy `.env.example` to `.env.local` and fill in the keys. Without them, customers are asked to choose their car by hand.

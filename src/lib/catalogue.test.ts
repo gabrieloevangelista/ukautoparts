@@ -64,6 +64,13 @@ describe("kits", () => {
       expect(k.engines.length, k.slug).toBeGreaterThan(0);
     }
   });
+  it("shows a typical UK price on the kits that had enough matching listings", () => {
+    for (const slug of ["bmw-b48-b58-service-kit", "porsche-macan-filter-kit", "land-rover-tdv6-filter-kit", "bmw-b48-b58-cooling-kit"]) {
+      const kit = part(slug);
+      expect(kit.price, slug).toBeNull();
+      expect(kit.guide, slug).toBeGreaterThan(1000);
+    }
+  });
   it("is a single part, with nothing in the box, everywhere else", () => {
     for (const p of PRODUCTS.filter((x) => x.category !== "service-kits")) expect(p.includes, p.slug).toEqual([]);
   });
@@ -121,7 +128,7 @@ describe("basket", () => {
   });
   it("adds up guide prices and counts parts without any", () => {
     const pads = getProduct("front-brake-pads")!;
-    expect(basketTotal({ "front-brake-pads": 2, "oil-service-kit": 1 })).toEqual({ pence: 0, guide: pads.guide! * 2, unpriced: 1 });
+    expect(basketTotal({ "front-brake-pads": 2, "mercedes-48v-battery": 1 })).toEqual({ pence: 0, guide: pads.guide! * 2, unpriced: 1 });
   });
   it("writes the enquiry", () => {
     const text = enquiryText({ "front-brake-pads": 2 }, { make: "bmw", model: "bmw-3-series-f30" }, { name: "Sam", email: "sam@example.com", phone: "07700 900123", house: "1", address: "High Street", town: "London", postcode: "sw1a 1aa", registration: "", notes: "", payment: "Bank transfer" });

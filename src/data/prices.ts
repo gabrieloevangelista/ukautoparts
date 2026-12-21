@@ -1,6 +1,7 @@
 /**
  * Typical UK prices, used until the shop sets its own in products.ts.
  * Each one is the median of new-part listings from eBay UK whose title matches the part, read on 19 December 2026.
+ * The kits, and the parts added with them, were read the same way on 21 December 2026, with at least three matching listings each.
  * low and high are the middle half of those listings. Parts with no comparable listings are left out on purpose.
  */
 export const PRICES_CHECKED = "December 2026";
@@ -74,4 +75,18 @@ export const GUIDE_PRICES: Record<string, GuidePrice> = {
   "bmw-interior-door-pull": { pence: 2200, low: 1900, high: 2300, listings: 8, note: "Set of pulls." },
   "audi-sunroof-drain-kit": { pence: 2100, low: 1200, high: 3300, listings: 60, note: "One drain tube." },
   "mini-sunroof-seal-kit": { pence: 5800, low: 4600, high: 6700, listings: 4, note: "Roof seal only." },
+  "bmw-b48-b58-service-kit": { pence: 4900, low: 4800, high: 5000, listings: 5, note: "Oil, air and cabin filter kit, oil not included. Based on BMW petrol 2.0 and 3.0 turbo models." },
+  "bmw-n20-n55-service-kit": { pence: 4900, low: 4800, high: 5000, listings: 5, note: "Oil, air and cabin filter kit, oil not included. Based on BMW petrol 2.0 and 3.0 turbo models." },
+  "mini-b38-b48-service-kit": { pence: 4000, low: 3700, high: 4800, listings: 5, note: "Oil, air and cabin filter kit, oil not included." },
+  "mercedes-m270-m274-service-kit": { pence: 20000, low: 15000, high: 23000, listings: 6, note: "Genuine Mercedes-Benz filter kits. Aftermarket kits cost less." },
+  "audi-ea888-service-kit": { pence: 3900, low: 3600, high: 4800, listings: 6, note: "Oil, air and cabin filter kit, oil not included." },
+  "porsche-flat-six-service-kit": { pence: 4800, low: 4000, high: 5200, listings: 8, note: "Oil, air and cabin filter kit for Boxster and Cayman, oil not included." },
+  "porsche-macan-filter-kit": { pence: 5400, low: 5000, high: 5800, listings: 6, note: "Oil, air and cabin filter kit, oil not included." },
+  "land-rover-tdv6-filter-kit": { pence: 7500, low: 7000, high: 10000, listings: 25, note: "Full filter kit for the 3.0 diesel, oil not included." },
+  "bmw-b48-b58-cooling-kit": { pence: 10700, low: 7300, high: 14400, listings: 26, note: "Water pump and return hose together. Coolant is extra." },
+  "porsche-macan-v6-timing-cover-kit": { pence: 2200, low: 1400, high: 2700, listings: 53, note: "Based on timing cover gaskets." },
+  "aston-martin-v8-timing-cover-kit": { pence: 1200, low: 1000, high: 1600, listings: 19, note: "Based on timing cover gaskets." },
+  "land-rover-coolant-pipe-kit": { pence: 3000, low: 2800, high: 4900, listings: 32, note: "Aftermarket pipe sets." },
+  "mini-oil-cooler": { pence: 5600, low: 5100, high: 5700, listings: 57, note: "Oil cooler with filter housing." },
+  "oil-service-kit": { pence: 2100, low: 2000, high: 3400, listings: 9, note: "Oil filter and sump plug washer. The price depends on the engine." },
 };

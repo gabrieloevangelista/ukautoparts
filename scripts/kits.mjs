@@ -21,9 +21,8 @@ async function kit(out, layers) {
 }
 
 await kit("kit-servico", [
-  layer("oleo", 560, 20, 30),
-  layer("ignicao", 500, 20, 390),
-  layer("filtro", 560, 340, 330),
+  layer("oleo", 600, 20, 20),
+  layer("filtro", 640, 250, 250),
 ]);
 
 await kit("kit-filtros", [

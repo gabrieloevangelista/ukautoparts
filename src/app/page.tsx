@@ -1,10 +1,10 @@
 import { CarFront, ClipboardList, Stethoscope } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { CarBar } from "@/components/car-picker";
 import { Hero } from "@/components/hero";
 import { MakeTiles } from "@/components/make-tiles";
 import { Shelf } from "@/components/shelf";
+import { ShortcutRail } from "@/components/shortcut-rail";
 import { CATEGORIES, PRODUCTS } from "@/data/products";
 import { productsIn } from "@/lib/catalogue";
 
@@ -30,14 +30,7 @@ export default function Home() {
         <MakeTiles />
       </section>
       <section className="wrap block" aria-label="Categories">
-        <div className="panel shortcuts">
-          {CATEGORIES.map((c) => (
-            <Link key={c.id} href={`/category/${c.id}`}>
-              <span><Image src={`/pecas/${c.image}.webp`} alt="" width={160} height={160} sizes="96px" /></span>
-              {c.name}
-            </Link>
-          ))}
-        </div>
+        <ShortcutRail categories={CATEGORIES} />
       </section>
       <Shelf title="Kits" href="/category/service-kits" products={KITS} />
       <Shelf title="Known weak points" href="/categories" products={WEAK_POINTS} />
