@@ -9,6 +9,7 @@ Next.js store for premium makes. Customers find parts by chassis, engine or symp
 | `npm test` | Catalogue, fitment, basket and forum tests, including the forum database migration on an in-memory Postgres |
 | `npm run lint` / `npm run typecheck` / `npm run build` | Checks and production build |
 | `npm run estudio` | 3D studio at http://localhost:3211. Opening the page re-renders every image in `public/pecas` |
+| `npm run kits` | Rebuilds the three kit pictures (`kit-*.webp` in `public/pecas`) from the part renders. Run it after the studio re-renders the parts |
 
 ## Where to change things
 - **Name, logo, WhatsApp, email, company details:** `src/data/shop.ts`. Empty values stay hidden. Search engines are blocked until `name` is set.
@@ -16,6 +17,7 @@ Next.js store for premium makes. Customers find parts by chassis, engine or symp
 - **Makes, chassis and engines:** `src/data/vehicles.ts`. Entries with `source: "added"` were not in the client's research and need a technical review.
 - **Colours and type:** variables at the top of `src/app/globals.css`.
 - **Part images:** 3D models in `scripts/estudio/pecas.js`.
+- **Kits:** the "Kits" category in `src/data/products.ts`. Each kit lists `includes` (what is in the box) and the engines it fits. Prices are empty until the shop sets them, and the contents need a check by someone who knows the parts before the shop quotes them. Kit pictures are made by `scripts/kits.mjs` from the shop's own renders.
 
 ## Registration lookup
 Copy `.env.example` to `.env.local` and fill in the keys. Without them, customers are asked to choose their car by hand.

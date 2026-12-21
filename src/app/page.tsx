@@ -15,6 +15,9 @@ const SYMPTOMS = [
 /** One part per image first, so the shelf opens with variety. */
 const FEATURED = PRODUCTS.filter((p) => p.featured);
 const WEAK_POINTS = [...new Set([...FEATURED.filter((p, i) => FEATURED.findIndex((q) => q.image === p.image) === i), ...FEATURED])];
+/** One kit per picture first, so the shelf opens with variety. */
+const KIT_LIST = productsIn("service-kits");
+const KITS = [...new Set([...KIT_LIST.filter((p, i) => KIT_LIST.findIndex((q) => q.image === p.image) === i), ...KIT_LIST])];
 const SHELVES = ["cooling", "suspension-and-steering", "engine", "gearbox-and-drivetrain"] as const;
 
 export default function Home() {
@@ -36,6 +39,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <Shelf title="Kits" href="/category/service-kits" products={KITS} />
       <Shelf title="Known weak points" href="/categories" products={WEAK_POINTS} />
       <section className="wrap block">
         <div className="symptoms">

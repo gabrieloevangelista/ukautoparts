@@ -10,7 +10,8 @@
     "lint": "eslint src scripts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "estudio": "node scripts/estudio/server.mjs"
+    "estudio": "node scripts/estudio/server.mjs",
+    "kits": "node scripts/kits.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

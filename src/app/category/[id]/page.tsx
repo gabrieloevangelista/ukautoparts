@@ -12,7 +12,7 @@ export const generateStaticParams = () => CATEGORIES.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCategory((await params).id);
-  return c ? { title: `${c.name} parts`, description: c.description } : {};
+  return c ? { title: c.id === "service-kits" ? "Service, filter and cooling kits" : `${c.name} parts`, description: c.description } : {};
 }
 
 export default async function CategoryPage({ params }: Props) {

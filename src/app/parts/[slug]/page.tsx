@@ -50,6 +50,13 @@ export default async function PartPage({ params }: Props) {
             </div>
             <FitBox product={product} />
             <div className="buy"><AddButton slug={product.slug} className="btn plate-btn big" /><Link href="/basket" className="btn outline big">Go to basket</Link></div>
+            {product.includes.length > 0 && (
+              <>
+                <h2>What is in the kit</h2>
+                <ul className="issues">{product.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+                <p className="muted small">We confirm the exact parts and brands for your car, and any oil approval it needs, before you pay.</p>
+              </>
+            )}
             <h2>Signs you may need it</h2>
             <ul className="issues">{product.symptoms.map((s) => <li key={s}>{s}</li>)}</ul>
             <p className="muted small">Several faults share the same symptoms. Have the car diagnosed before you order.</p>

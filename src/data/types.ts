@@ -2,7 +2,7 @@ export type MakeId =
   | "bmw" | "mini" | "mercedes-benz" | "audi" | "porsche" | "land-rover" | "aston-martin" | "rolls-royce";
 
 export type CategoryId =
-  | "engine" | "cooling" | "oil-and-filters" | "ignition-and-fuel" | "turbo-and-intake"
+  | "engine" | "cooling" | "oil-and-filters" | "service-kits" | "ignition-and-fuel" | "turbo-and-intake"
   | "gearbox-and-drivetrain" | "suspension-and-steering" | "brakes" | "electrical" | "body-and-interior";
 
 export type DepartmentId = "powertrain" | "chassis" | "cabin";
@@ -11,7 +11,8 @@ export type DepartmentId = "powertrain" | "chassis" | "cabin";
 export type ImageId =
   | "disco" | "pastilhas" | "pistao" | "corrente" | "filtro" | "bomba" | "termostato" | "ignicao" | "coxim"
   | "bandeja" | "amortecedor" | "bolsa" | "turbo" | "pressurizacao" | "bateria" | "oleo" | "tampa" | "mecatronica"
-  | "bombaalta" | "sensor" | "puxador" | "embreagem" | "direcao";
+  | "bombaalta" | "sensor" | "puxador" | "embreagem" | "direcao"
+  | "kit-servico" | "kit-filtros" | "kit-arrefecimento";
 
 export interface Make {
   id: MakeId;
@@ -63,6 +64,8 @@ export interface Product {
   /** Empty means any model that uses the listed engines. */
   models: string[];
   summary: string;
+  /** What comes in the box, for kits. Empty for a single part. */
+  includes: string[];
   symptoms: string[];
   replaceWith: string[];
   /** The shop's own price in pence including VAT. null until the shop sets it, and the guide price shows instead. */

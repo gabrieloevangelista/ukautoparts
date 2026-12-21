@@ -12,6 +12,7 @@ export const CATEGORIES: Category[] = [
   { id: "engine", name: "Engine", department: "powertrain", image: "corrente", description: "Timing chains, rocker covers, gaskets, pistons and engine internals." },
   { id: "cooling", name: "Cooling", department: "powertrain", image: "bomba", description: "Water pumps, thermostats, coolant pipes and hoses." },
   { id: "oil-and-filters", name: "Oil and filters", department: "powertrain", image: "filtro", description: "Engine oil, service kits, filter housings and oil coolers." },
+  { id: "service-kits", name: "Kits", department: "powertrain", image: "kit-servico", description: "Service, filter and cooling kits matched to your engine, so everything for the job comes in one order." },
   { id: "ignition-and-fuel", name: "Ignition and fuel", department: "powertrain", image: "ignicao", description: "Coils, spark plugs and high-pressure fuel pumps." },
   { id: "turbo-and-intake", name: "Turbo and intake", department: "powertrain", image: "turbo", description: "Charge pipes, turbochargers, PCV valves and intake parts." },
   { id: "gearbox-and-drivetrain", name: "Gearbox", department: "chassis", image: "embreagem", description: "Clutches, mechatronic units, transfer cases and gearbox service kits." },
@@ -29,6 +30,7 @@ interface Entry {
   models?: string[];
   makes?: MakeId[];
   summary: string;
+  includes?: string[];
   symptoms: string[];
   replaceWith?: string[];
   featured?: boolean;
@@ -45,7 +47,7 @@ const makesOf = (e: Entry): MakeId[] =>
 const list = (category: CategoryId, entries: Entry[]): Product[] =>
   entries.map((e) => ({
     slug: e.slug, name: e.name, category, image: e.image, makes: makesOf(e), engines: e.engines ?? [], models: e.models ?? [],
-    summary: e.summary, symptoms: e.symptoms, replaceWith: e.replaceWith ?? [], price: null, guide: GUIDE_PRICES[e.slug]?.pence ?? null, featured: e.featured ?? false,
+    summary: e.summary, includes: e.includes ?? [], symptoms: e.symptoms, replaceWith: e.replaceWith ?? [], price: null, guide: GUIDE_PRICES[e.slug]?.pence ?? null, featured: e.featured ?? false,
   }));
 
 /** All chassis of a make whose id contains one of the fragments. */
@@ -58,6 +60,9 @@ const MISFIRE = ["Misfire under load", "Engine light flashing", "Rough idle"];
 const MOUNT = ["Vibration through the cabin at idle", "Clunk when moving off", "Engine rocks when you blip the throttle"];
 const AIR = ["One corner sits low overnight", "Compressor runs for longer than usual", "Suspension warning on the dash"];
 const BUSH = ["Knock over small bumps", "Car wanders under braking", "Uneven front tyre wear"];
+const SERVICE_DUE = ["Service due on the dash", "Time or mileage since the last service", "Rough idle from worn spark plugs"];
+const SERVICE_BOX = ["Oil filter element with seals", "Sump plug washer", "Engine air filter", "Cabin filter", "Spark plugs"];
+const FILTER_BOX = ["Oil filter element with seals", "Engine air filter", "Cabin filter"];
 
 export const PRODUCTS: Product[] = [
   ...list("engine", [
@@ -94,6 +99,18 @@ export const PRODUCTS: Product[] = [
     { slug: "mini-oil-cooler", name: "Oil cooler and seals for MINI B38 and B48", image: "filtro", engines: ["mini-b38", "mini-b48"], summary: "Heat exchanger with seals, best replaced with the filter housing.", symptoms: OIL_LEAK, replaceWith: ["bmw-mini-oil-filter-housing"] },
     { slug: "engine-oil-5w30", name: "Fully synthetic engine oil 5W-30", image: "oleo", makes: ["bmw", "mini", "mercedes-benz", "audi", "porsche", "land-rover"], summary: "Tell us your engine and we confirm the manufacturer approval it needs before you order.", symptoms: ["Service due", "Oil level low"] },
     { slug: "oil-service-kit", name: "Oil service kit with filter and sump plug", image: "filtro", makes: ["bmw", "mini", "mercedes-benz", "audi", "porsche", "land-rover", "aston-martin", "rolls-royce"], summary: "Filter, O-rings and sump plug washer matched to your engine.", symptoms: ["Service due"], replaceWith: ["engine-oil-5w30"] },
+  ]),
+  ...list("service-kits", [
+    { slug: "bmw-b48-b58-service-kit", name: "Service kit for BMW B48 and B58", image: "kit-servico", engines: ["bmw-b48", "bmw-b58"], summary: "Filters and spark plugs for a full service, matched to the four and six cylinder modular engines. Add the engine oil from the oil page.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"], featured: true },
+    { slug: "bmw-n20-n55-service-kit", name: "Service kit for BMW N20 and N55", image: "kit-servico", engines: ["bmw-n20", "bmw-n55"], summary: "Filters and spark plugs for a full service on the 2.0 and 3.0 turbo engines. Add the engine oil from the oil page.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"] },
+    { slug: "mini-b38-b48-service-kit", name: "Service kit for MINI B38 and B48", image: "kit-servico", engines: ["mini-b38", "mini-b48"], summary: "Filters and spark plugs for a full service on the three and four cylinder turbo engines. Add the engine oil from the oil page.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"] },
+    { slug: "mercedes-m270-m274-service-kit", name: "Service kit for Mercedes-Benz M270 and M274", image: "kit-servico", engines: ["mb-m270", "mb-m274"], summary: "Filters and spark plugs for a full service on the 1.6 and 2.0 turbo engines. Add the engine oil from the oil page.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"] },
+    { slug: "audi-ea888-service-kit", name: "Service kit for Audi EA888", image: "kit-servico", engines: ["audi-ea888-2", "audi-ea888-3"], summary: "Filters and spark plugs for a full service on the 1.8 and 2.0 TFSI. Add the engine oil from the oil page.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"], featured: true },
+    { slug: "porsche-flat-six-service-kit", name: "Service kit for Porsche flat four and flat six", image: "kit-servico", engines: ["por-9a1", "por-9a2", "por-ma2"], summary: "Filters and spark plugs for a full service on 911, Boxster, Cayman and 718. The number of plugs follows your engine, so we confirm it before you pay.", includes: SERVICE_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"], featured: true },
+    { slug: "porsche-macan-filter-kit", name: "Filter kit for Porsche Macan", image: "kit-filtros", engines: ["por-ea888", "por-v6"], models: ["por-macan-95b"], summary: "The three filters a Macan service needs, for the four cylinder and the V6.", includes: FILTER_BOX, symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"] },
+    { slug: "land-rover-tdv6-filter-kit", name: "Filter kit for Land Rover TDV6 and SDV6", image: "kit-filtros", engines: ["lr-tdv6"], summary: "Oil, air, cabin and fuel filters for the 3.0 V6 diesel. This engine depends on the right oil, changed on time, so we confirm the approval for yours.", includes: ["Oil filter element with seals", "Air filter", "Cabin filter", "Fuel filter"], symptoms: SERVICE_DUE, replaceWith: ["engine-oil-5w30"] },
+    { slug: "bmw-b48-b58-cooling-kit", name: "Cooling kit for BMW B48 and B58", image: "kit-arrefecimento", engines: ["bmw-b48", "bmw-b58"], summary: "The water pump and the coolant return hose that tend to leak on these engines, in one order so the system is only drained once.", includes: ["Water pump with gasket and bolts", "Coolant return hose with clips", "Coolant"], symptoms: COOLANT },
+    { slug: "audi-ea888-gen3-cooling-kit", name: "Cooling kit for Audi EA888 Gen 3", image: "kit-arrefecimento", engines: ["audi-ea888-3", "por-ea888"], summary: "Water pump and plastic thermostat housing, the known leak on this engine, with coolant. Also fits the four cylinder Porsche Macan.", includes: ["Water pump", "Thermostat housing with seals", "Coolant"], symptoms: COOLANT },
   ]),
   ...list("ignition-and-fuel", [
     { slug: "mini-n14-n18-high-pressure-fuel-pump", name: "High-pressure fuel pump for MINI N14 and N18", image: "bombaalta", engines: ["mini-prince"], summary: "Pump with seal for the 1.6 turbo, a well-known cause of long cold starts.", symptoms: ["Long crank on a cold start", "Hesitation when accelerating", "Car drops into reduced power"], featured: true },

@@ -1,9 +1,10 @@
-import { CarFront, Droplets, Fan, type LucideIcon, ThermometerSnowflake } from "lucide-react";
+import { CarFront, Droplets, Fan, type LucideIcon, PackageOpen, ThermometerSnowflake } from "lucide-react";
 import type { CategoryId } from "@/data/types";
 
 const LUCIDE: Partial<Record<CategoryId, LucideIcon>> = {
   cooling: ThermometerSnowflake,
   "oil-and-filters": Droplets,
+  "service-kits": PackageOpen,
   "turbo-and-intake": Fan,
   "body-and-interior": CarFront,
 };

@@ -53,6 +53,36 @@ describe("catalogue data", () => {
   });
 });
 
+describe("kits", () => {
+  const kits = PRODUCTS.filter((p) => p.category === "service-kits");
+  const f30 = { make: "bmw", model: "bmw-3-series-f30" } as const;
+  it("has kits, and every one lists what is in the box and a kit picture", () => {
+    expect(kits.length).toBeGreaterThanOrEqual(8);
+    for (const k of kits) {
+      expect(k.includes.length, k.slug).toBeGreaterThan(1);
+      expect(k.image, k.slug).toMatch(/^kit-/);
+      expect(k.engines.length, k.slug).toBeGreaterThan(0);
+    }
+  });
+  it("is a single part, with nothing in the box, everywhere else", () => {
+    for (const p of PRODUCTS.filter((x) => x.category !== "service-kits")) expect(p.includes, p.slug).toEqual([]);
+  });
+  it("only fits the engines it names", () => {
+    expect(fits(part("bmw-b48-b58-service-kit"), { ...f30, engine: "bmw-b48" })).toBe("yes");
+    expect(fits(part("bmw-b48-b58-service-kit"), { ...f30, engine: "bmw-n20" })).toBe("no");
+    expect(fits(part("bmw-b48-b58-service-kit"), { make: "audi", model: "audi-a3-8y" })).toBe("no");
+  });
+  it("keeps the Macan filter kit to the Macan", () => {
+    expect(part("porsche-macan-filter-kit").models).toEqual(["por-macan-95b"]);
+    expect(modelsFor(part("porsche-macan-filter-kit")).map((m) => m.id)).toEqual(["por-macan-95b"]);
+  });
+  it("is found by searching for a kit, a filter or a spark plug", () => {
+    expect(search("service kit B58").map((p) => p.slug)).toContain("bmw-b48-b58-service-kit");
+    expect(search("cabin filter macan").map((p) => p.slug)).toContain("porsche-macan-filter-kit");
+    expect(search("spark plugs boxster").map((p) => p.slug)).toContain("porsche-flat-six-service-kit");
+  });
+});
+
 describe("fits", () => {
   const f30 = { make: "bmw", model: "bmw-3-series-f30" } as const;
   it("says yes when the engine matches", () => expect(fits(part("bmw-n20-timing-chain-kit"), { ...f30, engine: "bmw-n20" })).toBe("yes"));

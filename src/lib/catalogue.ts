@@ -68,7 +68,7 @@ const haystacks = new Map(
     p.slug,
     normalise(
       [
-        p.name, p.summary, ...p.symptoms, getCategory(p.category)?.name,
+        p.name, p.summary, ...p.includes, ...p.symptoms, getCategory(p.category)?.name,
         ...p.makes.map((m) => getMake(m)?.name),
         ...modelsFor(p).map((m) => `${m.name} ${m.chassis}`),
         ...p.engines.map((e) => `${getEngine(e)?.code} ${getEngine(e)?.fittedTo}`),
