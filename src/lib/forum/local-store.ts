@@ -3,7 +3,7 @@ import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cookies } from "next/headers";
-import type { Comment, ForumStore, ForumUser, Report, Stats, Thread } from "./types";
+import type { Comment, ForumStore, ForumUser, ProductReview, Report, Stats, Thread } from "./types";
 
 /**
  * Development store. Keeps everything in one JSON file so the forum runs on this computer with no
@@ -17,6 +17,7 @@ interface Db {
   threads: { id: string; modelId: string; authorId: string; title: string; body: string; status: "visible" | "hidden"; createdAt: string }[];
   comments: { id: string; target: string; authorId: string; body: string; status: "visible" | "hidden"; createdAt: string }[];
   same: { target: string; userId: string }[];
+  reviews?: { id: string; product: string; authorId: string; rating: 1 | 2 | 3 | 4 | 5; car: string; body: string; status: "visible" | "hidden"; createdAt: string }[];
   reports: { id: string; kind: Report["kind"]; ref: string; path: string; reason: string; details: string; reporterId: string | null; contact: string | null; status: "open" | "done"; createdAt: string }[];
 }
 
@@ -116,6 +117,7 @@ export const localStore: ForumStore = {
       db.threads = db.threads.filter((t) => t.authorId !== userId);
       db.comments = db.comments.filter((c) => c.authorId !== userId && !mine.has(c.target));
       db.same = db.same.filter((s) => s.userId !== userId && !mine.has(s.target));
+      db.reviews = (db.reviews ?? []).filter((r) => r.authorId !== userId);
       db.reports.forEach((r) => { if (r.reporterId === userId) r.reporterId = null; });
     });
     (await cookies()).delete(COOKIE);
@@ -180,13 +182,26 @@ export const localStore: ForumStore = {
     comments: db.comments.filter((c) => c.authorId === userId && Date.parse(c.createdAt) >= sinceMs).map((c) => Date.parse(c.createdAt)),
   })),
 
+  listReviews: (product, includeHidden) => read((db) =>
+    (db.reviews ?? []).filter((r) => r.product === product && (includeHidden || r.status === "visible"))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r): ProductReview => ({ ...r, author: author(db, r.authorId) }))),
+
+  hasReviewed: (product, userId) => read((db) => (db.reviews ?? []).some((r) => r.product === product && r.authorId === userId)),
+
+  addReview: ({ product, authorId, rating, car, body }) => write((db) => {
+    (db.reviews ??= []).push({ id: randomUUID(), product, authorId, rating: rating as 1 | 2 | 3 | 4 | 5, car, body, status: "visible", createdAt: new Date().toISOString() });
+  }),
+
   setHidden: (kind, id, hidden) => write((db) => {
-    const row = (kind === "thread" ? db.threads : db.comments).find((x) => x.id === id);
+    const list = kind === "thread" ? db.threads : kind === "comment" ? db.comments : (db.reviews ?? []);
+    const row = list.find((x) => x.id === id);
     if (row) row.status = hidden ? "hidden" : "visible";
   }),
 
   remove: (kind, id) => write((db) => {
-    if (kind === "thread") {
+    if (kind === "review") {
+      db.reviews = (db.reviews ?? []).filter((r) => r.id !== id);
+    } else if (kind === "thread") {
       db.threads = db.threads.filter((t) => t.id !== id);
       db.comments = db.comments.filter((c) => c.target !== id);
       db.same = db.same.filter((s) => s.target !== id);

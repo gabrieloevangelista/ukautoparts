@@ -131,8 +131,9 @@ button.plate:hover { background: var(--plate-d) }
 .slide.s3 { background: radial-gradient(circle at 76% 46%, #93a59b 0, #4a6658 36%, #173328 74%) }
 .slide h1, .slide h2 { font-size: clamp(44px, 6.4vw, 84px); line-height: .86 }
 .slide .plate-form { margin-top: 24px }
-.slide p { margin: 18px 0 24px; font-size: 19px; max-width: 34ch }
-.slide img { width: 100%; max-width: 480px; justify-self: center; margin-block: -14px }
+.slide-copy { display: grid; justify-items: start }
+.slide p { margin: 20px 0 30px; font-size: 19px; max-width: 32ch; color: rgba(255, 255, 255, .88) }
+.slide img { width: 100%; max-width: 540px; justify-self: center; margin-block: -22px }
 .sl-arrow { position: absolute; top: calc(50% - 46px); display: grid; place-items: center; width: 44px; height: 64px; border: 0; background: #fff; color: var(--green-d) }
 .sl-arrow.prev { left: 20px; border-radius: 0 10px 10px 0 }
 .sl-arrow.next { right: 20px; border-radius: 10px 0 0 10px }
@@ -373,6 +374,16 @@ td a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px 
 .postcode li[aria-selected="true"] { background: var(--green-l) }
 .postcode li svg { width: 18px; height: 18px; color: var(--green) }
 .field-error { font-size: 14px; font-weight: 600; color: var(--red) }
+.fields select { width: 100%; min-height: 48px; padding: 8px 14px; border: 1.5px solid #8b9a92; border-radius: 8px; background: #fff; font-size: 16px }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start }
+.contact-side { display: grid; gap: 20px }
+.contact-send { margin-top: 18px }
+.contact-list div + div { margin-top: 12px }
+.contact-list dt { font-size: 15px; font-weight: 600 }
+.contact-list dd { margin: 0 }
+.contact-links { display: grid; gap: 14px; padding: 0; list-style: none }
+.contact-links a { display: block; font-weight: 600; text-decoration: underline }
+.contact-links span { display: block; font-size: 15px; color: var(--muted) }
 .warn { padding: 10px 14px; border-radius: 8px; background: #fbeceb; font-size: 15px }
 summary { cursor: pointer; font-size: 15px; font-weight: 600 }
 pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--bg); font: 14px/1.5 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere }
@@ -428,11 +439,13 @@ pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(
   .top-plate { justify-self: end; min-height: 42px }
   .top-plate .plate-text { font-size: 20px; padding-inline: 10px }
   .hero { margin-top: 12px }
-  .slide { grid-template-columns: 1fr; align-content: space-between; min-height: 432px; padding: 24px 20px 0; background-position: center }
-  .slide, .slide.s1, .slide.s2, .slide.s3 { background-size: 100% 130% }
-  .slide h1, .slide h2 { font-size: 52px }
-  .slide p { margin: 10px 0 16px; font-size: 17px }
-  .slide img { width: 230px; margin: -6px 0 -10px; justify-self: end }
+  .slide { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; min-height: 520px; padding: 32px 22px 0; background: radial-gradient(circle at 50% 78%, #2b8a5f 0, #04603e 38%, var(--green-d) 76%) }
+  .slide.s1 { background: radial-gradient(circle at 50% 78%, #6d8478 0, #2c4a3d 38%, #0d261b 78%) }
+  .slide.s2 { background: radial-gradient(circle at 50% 78%, #6fb391 0, #157a52 38%, #004a2f 78%) }
+  .slide.s3 { background: radial-gradient(circle at 50% 78%, #93a59b 0, #4a6658 38%, #173328 78%) }
+  .slide h1, .slide h2 { font-size: 46px }
+  .slide p { margin: 14px 0 22px; font-size: 17px; max-width: 28ch }
+  .slide img { width: min(92%, 360px); max-width: none; margin: 8px 0 -44px; justify-self: center; align-self: end }
   .panel { padding: 18px 14px }
   .car-form.bar { grid-template-columns: 1fr; gap: 10px }
   .car-bar .panel { padding: 18px 16px }
@@ -445,6 +458,7 @@ pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(
   .with-logo .logo { width: 60px; height: 60px }
   .foot-in, .reviews-in { grid-template-columns: 1fr; gap: 30px }
   .fields { grid-template-columns: 1fr }
+  .contact-grid { grid-template-columns: 1fr }
   .checkout .summary { position: static }
   .foot ul { columns: 1 }
   .foot li a { display: block; padding: 9px 0; font-size: 16px }
@@ -479,8 +493,9 @@ pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(
   .tabbar > * { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--muted) }
   .tabbar svg { width: 24px; height: 24px }
   .tabbar [aria-current] { color: var(--green) }
-  .tabbar .tab-car { justify-content: flex-end; padding-bottom: 9px; color: var(--ink) }
-  .tab-car > span { display: grid; place-items: center; width: 54px; height: 54px; margin-top: -30px; border-radius: 50%; background: var(--plate); border: 4px solid #fff; color: #15150c }
+  .tabbar .tab-main { justify-content: flex-end; padding-bottom: 9px; color: var(--ink) }
+  .tab-main > span { display: grid; place-items: center; width: 54px; height: 54px; margin-top: -30px; border-radius: 50%; background: var(--plate); border: 4px solid #fff; color: #15150c }
+  .tab-main .count { background: var(--ink); color: #fff }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }

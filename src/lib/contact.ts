@@ -21,3 +21,18 @@ export function emailSuggestions(value: string) {
   if (!name || extra !== undefined || !value.includes("@") || DOMAINS.includes(domain.toLowerCase())) return [];
   return DOMAINS.filter((d) => d.startsWith(domain.toLowerCase())).slice(0, 5).map((d) => `${name}@${d}`);
 }
+
+export const CONTACT_TOPICS = ["A part or fitment", "An order I have placed", "Returns or a faulty part", "Something else"] as const;
+
+export interface ContactDetails {
+  name: string;
+  car: string;
+  topic: string;
+  message: string;
+}
+
+/** The WhatsApp message the contact form sends to the shop. Empty lines are left out. */
+export function contactText({ name, car, topic, message }: ContactDetails) {
+  const head = [`Hello, my name is ${name.trim()}.`, topic && `About: ${topic}`, car.trim() && `Car: ${car.trim()}`].filter(Boolean).join("\n");
+  return `${head}\n\n${message.trim()}`;
+}

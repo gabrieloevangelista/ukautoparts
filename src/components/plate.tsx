@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useId, useState } from "react";
+import { PLATE_LOOKUP } from "@/data/shop";
 import { vehicleLabel } from "@/lib/catalogue";
 import { cleanRegistration, formatRegistration } from "@/lib/registration";
 import { vehicleStore } from "@/lib/store";
@@ -32,6 +33,8 @@ export function Plate({ className = "" }: { className?: string }) {
   const vehicle = vehicleStore.use();
   const label = vehicle ? vehicleLabel(vehicle) : "Add your car";
   const shown = vehicle?.registration ? formatRegistration(vehicle.registration) : vehicle ? vehicleLabel({ ...vehicle, engine: undefined }) : label;
+  // With the lookup off there is no "Add your car" plate. A car chosen by hand still shows so it can be changed.
+  if (!vehicle && !PLATE_LOOKUP) return null;
   return (
     <button type="button" className={`plate ${className}`} onClick={openCarDialog} title={vehicle ? label : undefined} aria-label={vehicle ? `Your car: ${label}. Change car` : label}>
       <PlateBand />
@@ -49,6 +52,7 @@ export function PlateField() {
     e.preventDefault();
     if (!loading) void run(value);
   };
+  if (!PLATE_LOOKUP) return null;
   return (
     <form className="plate-form" onSubmit={submit}>
       <label htmlFor={id}>Enter your registration</label>

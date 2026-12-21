@@ -70,7 +70,8 @@ function checkText(raw: string, label: string, min: number, max: number, admin: 
 
 export const checkTitle = (raw: string, admin = false) => checkText(raw, "The title", LIMITS.title.min, LIMITS.title.max, admin);
 export const checkThreadBody = (raw: string, admin = false) => checkText(raw, "Your post", LIMITS.thread.min, LIMITS.thread.max, admin);
-export const checkComment = (raw: string, admin = false) => checkText(raw, "Your comment", LIMITS.comment.min, LIMITS.comment.max, admin);
+export const checkReviewText = (raw: string, admin = false) => checkText(raw, "Your review", 10, 1000, admin);
+export const checkComment =(raw: string, admin = false) => checkText(raw, "Your comment", LIMITS.comment.min, LIMITS.comment.max, admin);
 
 const RESERVED = ["admin", "administrator", "moderator", "mod", "staff", "shop", "owner", "support", "official", "team", "system"];
 

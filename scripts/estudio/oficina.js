@@ -46,22 +46,121 @@ function aneis() {
   return t;
 }
 
+// PBR: mapas de relevo (normal), rugosidade e variacao de cor gerados em canvas, sem arquivos de imagem.
+const N = 512;
+let semente = 7;
+const rnd = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646;
+const campo = (f) => {
+  const a = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = f(x, y);
+  return a;
+};
+const base = () => campo(() => rnd());
+/** Desfoque com repeticao nas bordas, raio rx na horizontal e ry na vertical. */
+function desfoca(a, rx, ry) {
+  const t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let s = 0;
+    for (let k = -rx; k <= rx; k++) s += a[y * N + ((x + k + N) % N)];
+    t[y * N + x] = s / (2 * rx + 1);
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let s = 0;
+    for (let k = -ry; k <= ry; k++) s += t[((y + k + N) % N) * N + x];
+    o[y * N + x] = s / (2 * ry + 1);
+  }
+  return o;
+}
+const norm = (a) => {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const d = hi - lo || 1;
+  return a.map((v) => (v - lo) / d);
+};
+const soma = (...p) => {
+  const o = new Float32Array(N * N);
+  for (const [a, w] of p) for (let i = 0; i < o.length; i++) o[i] += a[i] * w;
+  return norm(o);
+};
+function textura(d, rep, cor = false) {
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  c.getContext("2d").putImageData(new ImageData(d, N, N), 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.anisotropy = 8;
+  if (cor) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function normalDe(h, forca, rep) {
+  const d = new Uint8ClampedArray(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = h[y * N + ((x + 1) % N)] - h[y * N + ((x - 1 + N) % N)];
+    const dy = h[((y + 1) % N) * N + x] - h[((y - 1 + N) % N) * N + x];
+    const nx = -dx * forca, ny = dy * forca, l = Math.hypot(nx, ny, 1), i = (y * N + x) * 4;
+    d[i] = (nx / l * 0.5 + 0.5) * 255;
+    d[i + 1] = (ny / l * 0.5 + 0.5) * 255;
+    d[i + 2] = (1 / l * 0.5 + 0.5) * 255;
+    d[i + 3] = 255;
+  }
+  return textura(d, rep);
+}
+function cinza(h, lo, hi, rep, cor = false) {
+  const d = new Uint8ClampedArray(N * N * 4);
+  for (let i = 0; i < h.length; i++) d.set([0, 0, 0, 255].fill((lo + (hi - lo) * h[i]) * 255, 0, 3), i * 4);
+  return textura(d, rep, cor);
+}
+/** Riscos finos em angulos aleatorios, gravados no relevo. */
+function riscos(h, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI, c = Math.cos(a), s = Math.sin(a), x0 = rnd() * N, y0 = rnd() * N, len = 30 + rnd() * 170, fundo = 0.25 + rnd() * 0.4;
+    for (let t = 0; t < len; t++) {
+      const k = (Math.floor(y0 + t * s + N * 4) % N) * N + (Math.floor(x0 + t * c + N * 4) % N);
+      h[k] = Math.max(0, h[k] - fundo);
+    }
+  }
+  return h;
+}
+/** Fundido em areia ou ferro rugoso: grao grosso, rugosidade irregular e manchas de cor. */
+function areia(rep, forca, riscado = 0) {
+  const h = riscos(soma([desfoca(base(), 1, 1), 1], [desfoca(base(), 4, 4), 0.9], [base(), 0.2]), riscado);
+  return {
+    normalMap: normalDe(h, forca, rep),
+    roughnessMap: cinza(soma([h, 0.5], [desfoca(base(), 22, 22), 0.7]), 0.62, 1, rep),
+    map: cinza(soma([desfoca(base(), 34, 34), 1], [h, 0.12]), 0.7, 1, rep, true),
+  };
+}
+/** Metal escovado ou usinado: estrias numa direcao, riscos e manchas de gordura na rugosidade. */
+function escovado(rep, forca, riscado = 70) {
+  const h = riscos(soma([desfoca(base(), 70, 0), 1], [desfoca(base(), 9, 0), 0.5], [base(), 0.08]), riscado);
+  return {
+    normalMap: normalDe(h, forca, rep),
+    roughnessMap: cinza(soma([h, 0.7], [desfoca(base(), 26, 26), 0.8]), 0.55, 1, rep),
+  };
+}
+/** Plastico e borracha: grao fino e brilho irregular. */
+function fino(rep, forca) {
+  const h = soma([base(), 1], [desfoca(base(), 2, 2), 0.7]);
+  return { normalMap: normalDe(h, forca, rep), roughnessMap: cinza(soma([h, 0.4], [desfoca(base(), 30, 30), 0.9]), 0.7, 1, rep) };
+}
+
 export const M = {
-  aco: mat(0xd4d8da, 1, 0.22),
-  acoEsc: mat(0x70767a, 1, 0.32),
-  usinado: mat(0xc9cdcf, 1, 0.34, { bumpMap: aneis(), bumpScale: 0.6 }),
-  fundido: mat(0xaeb3b5, 0.92, 0.5, { bumpMap: grao, bumpScale: 1.1 }),
-  ferro: mat(0x4b5052, 0.85, 0.6, { bumpMap: grao, bumpScale: 1.2 }),
-  plastico: mat(0x17191b, 0, 0.42, { bumpMap: graoFino, bumpScale: 0.25, clearcoat: 0.15 }),
-  plasticoCinza: mat(0x3a3f41, 0, 0.5),
-  borracha: mat(0x141516, 0, 0.78, { bumpMap: graoFino, bumpScale: 0.3 }),
+  aco: mat(0xd6dadc, 1, 0.34, { ...escovado(2, 0.8, 40), anisotropy: 0.35 }),
+  acoEsc: mat(0x70767a, 1, 0.44, { ...escovado(2, 0.9) }),
+  usinado: mat(0xc9cdcf, 1, 0.42, { ...escovado(3, 0.5, 90), bumpMap: aneis(), bumpScale: 0.6 }),
+  fundido: mat(0xaeb3b5, 0.92, 0.62, { ...areia(1.5, 3.2, 25) }),
+  ferro: mat(0x4b5052, 0.85, 0.74, { ...areia(1.5, 4, 10) }),
+  plastico: mat(0x17191b, 0, 0.5, { ...fino(2, 1.2), clearcoat: 0.15 }),
+  plasticoCinza: mat(0x3a3f41, 0, 0.56, { ...fino(2, 1) }),
+  borracha: mat(0x141516, 0, 0.88, { ...fino(3, 1.8) }),
   amarelo: mat(0xf2a900, 0.05, 0.28, { clearcoat: 1, clearcoatRoughness: 0.06 }),
   verdeAno: mat(0x0d6a48, 0.95, 0.28),
   latao: mat(0xd2a44a, 1, 0.25),
   cobre: mat(0xc9744a, 1, 0.3),
   papel: mat(0xe9d9a8, 0, 0.85),
   ceramica: mat(0xf6f6f2, 0, 0.12, { clearcoat: 1 }),
-  atrito: mat(0x55534f, 0.25, 0.85, { bumpMap: grao, bumpScale: 2.2 }),
+  atrito: mat(0x55534f, 0.25, 0.92, { ...areia(2, 4.5) }),
   oring: mat(0x2f9e63, 0, 0.45),
 };
 

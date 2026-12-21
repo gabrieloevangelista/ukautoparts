@@ -24,6 +24,7 @@ export function Footer() {
           <ul>
             {CATEGORIES.map((c) => <li key={c.id}><Link href={`/category/${c.id}`}>{c.name}</Link></li>)}
             <li><Link href="/forum">Community forum</Link></li>
+            <li><Link href="/contact">Contact us</Link></li>
           </ul>
         </div>
       </div>

@@ -23,6 +23,20 @@ export interface Comment {
   createdAt: string;
 }
 
+export interface ProductReview {
+  id: string;
+  /** Slug of the part. */
+  product: string;
+  author: Author;
+  rating: 1 | 2 | 3 | 4 | 5;
+  car: string;
+  body: string;
+  status: Status;
+  createdAt: string;
+}
+
+export type ModKind = "thread" | "comment" | "review";
+
 export interface Stats { same: number; comments: number; mine: boolean }
 
 export type ReportKind = "thread" | "comment" | "known";
@@ -71,8 +85,12 @@ export interface ForumStore {
 
   recentActivity(userId: string, sinceMs: number): Promise<{ threads: number[]; comments: number[] }>;
 
-  setHidden(kind: "thread" | "comment", id: string, hidden: boolean): Promise<void>;
-  remove(kind: "thread" | "comment", id: string): Promise<void>;
+  listReviews(product: string, includeHidden: boolean): Promise<ProductReview[]>;
+  hasReviewed(product: string, userId: string): Promise<boolean>;
+  addReview(input: { product: string; authorId: string; rating: number; car: string; body: string }): Promise<void>;
+
+  setHidden(kind: ModKind, id: string, hidden: boolean): Promise<void>;
+  remove(kind: ModKind, id: string): Promise<void>;
 
   createReport(input: { kind: ReportKind; ref: string; path: string; reason: string; details: string; reporterId: string | null; contact: string | null }): Promise<void>;
   listReports(status: "open" | "done"): Promise<Report[]>;

@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PRODUCTS } from "@/data/products";
 import { ENGINES } from "@/data/vehicles";
 import { fits, getModel, getProduct, productsForEngine, search } from "./catalogue";
 import { starters, suggest } from "./suggest";
+
+// The registration box is switched off in the shop for now. These tests cover the logic for when it is on.
+vi.mock("@/data/shop", async (original) => ({ ...(await original<typeof import("@/data/shop")>()), PLATE_LOOKUP: true }));
 
 const car = { make: "bmw", model: "bmw-3-series-f30", engine: "bmw-n20" } as const;
 const ids = (q: string, v: Parameters<typeof suggest>[1] = null) => suggest(q, v).flatMap((g) => g.items.map((i) => i.id));

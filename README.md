@@ -45,8 +45,8 @@ A forum at `/forum`, one section per car in `vehicles.ts`. The known problems of
 - **Local file (this computer).** With no Supabase keys, `npm run dev` keeps accounts and posts in `.data/forum.json` (git-ignored). No email confirmation. The **first account created is the administrator**. It is never used in production unless `FORUM_BACKEND=local` is set. With no keys in production the forum says it is not switched on yet.
 
 **Go live on Supabase** (the owner does the account steps):
-1. Create a Supabase project at supabase.com in the London or an EU region, and write the region into `src/app/privacy/page.tsx` (it says "to be confirmed").
-2. SQL editor: paste and run `supabase/migrations/20261220120000_forum.sql`.
+1. Create a Supabase project at supabase.com in the London or an EU region (this shop uses London, `eu-west-2`, and `src/app/privacy/page.tsx` says so; change it if you ever move).
+2. Apply `supabase/migrations/20261220120000_forum.sql`: either paste it into the SQL editor, or log in with `npx supabase login`, run `npx supabase link --project-ref <ref>` and then `npx supabase db push`. The CLI is a dev dependency and its settings live in `supabase/config.jsonc`, which already holds the Site URL, the `/auth/callback` redirect URLs and email confirmation. `npx supabase config push` sends them to the project. If `login` says "Invalid access token format", an old `SUPABASE_ACCESS_TOKEN` is set in Windows: clear it in that terminal with `$env:SUPABASE_ACCESS_TOKEN = ''`.
 3. Authentication: Email provider on, **Confirm email** on. URL configuration: set the Site URL to the live address and add `<address>/auth/callback` to the redirect URLs. Supabase's built-in email sender is heavily rate limited, so add an SMTP provider before launch.
 4. Project settings, API: copy the URL, anon key and service role key into `.env.local` (see `.env.example`) and into the host's environment settings. The service role key is a secret: never commit it or paste it into chat.
 5. Sign up on the site with the owner's email, confirm it, then make that account the administrator by running this once in the SQL editor:

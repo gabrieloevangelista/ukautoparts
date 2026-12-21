@@ -1,4 +1,5 @@
 import { CATEGORIES, PRODUCTS } from "@/data/products";
+import { PLATE_LOOKUP } from "@/data/shop";
 import type { ImageId, MakeId, Vehicle } from "@/data/types";
 import { ENGINES, MAKES, MODELS } from "@/data/vehicles";
 import { fits, getMake, normalise, productsForEngine, search, years } from "./catalogue";
@@ -84,7 +85,7 @@ export function suggest(query: string, vehicle: Vehicle | null): SuggestionGroup
 
   // "N20" is also a valid dateless plate, so older formats only count when nothing else matches.
   const compact = query.replace(/[^a-z0-9]/gi, "");
-  if (CURRENT_PLATE.test(compact) || (!groups.length && isRegistration(compact))) {
+  if (PLATE_LOOKUP && (CURRENT_PLATE.test(compact) || (!groups.length && isRegistration(compact)))) {
     const label = formatRegistration(compact);
     groups.unshift({ title: "Registration", items: [{ id: "registration", label, detail: "Find parts for this car", registration: label }] });
   }

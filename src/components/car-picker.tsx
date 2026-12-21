@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
+import { PLATE_LOOKUP } from "@/data/shop";
 import type { MakeId, Vehicle } from "@/data/types";
 import { MAKES } from "@/data/vehicles";
 import { getEngine, getMake, getModel, modelsOf, years } from "@/lib/catalogue";
@@ -110,7 +111,7 @@ export function CarDialog() {
           </ul>
         )}
         {!registration && <PlateField />}
-        {!registration && <p className="or">or choose it yourself</p>}
+        {!registration && PLATE_LOOKUP && <p className="or">or choose it yourself</p>}
         {!matches.length && <CarForm key={keyOf(initial)} initial={initial} layout="stack" registration={registration} onDone={close} />}
         {vehicle && !registration && <button type="button" className="link" onClick={() => { vehicleStore.write(null); close(); }}>Remove this car</button>}
       </div>

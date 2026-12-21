@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailSuggestions, formatPhone } from "./contact";
+import { contactText, emailSuggestions, formatPhone } from "./contact";
 
 describe("phone mask", () => {
   it.each([
@@ -16,4 +16,11 @@ describe("email suggestions", () => {
     expect(emailSuggestions("sam@hot")).toEqual(["sam@hotmail.co.uk", "sam@hotmail.com"]);
   });
   it.each(["", "sam", "@gmail.com", "sam@gmail.com", "sam@company.co.uk", "a@b@c"])("stays quiet for %j", (v) => expect(emailSuggestions(v)).toEqual([]));
+});
+
+describe("contact message", () => {
+  it("builds the WhatsApp text and leaves out an empty car", () => {
+    expect(contactText({ name: " Sam ", car: "", topic: "A part or fitment", message: " Does this fit? " })).toBe("Hello, my name is Sam.\nAbout: A part or fitment\n\nDoes this fit?");
+    expect(contactText({ name: "Sam", car: "BMW 3 Series", topic: "", message: "Hi" })).toContain("Car: BMW 3 Series");
+  });
 });

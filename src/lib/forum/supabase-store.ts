@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { COOKIE_OPTIONS } from "./cookie";
-import type { Author, Comment, ForumStore, ForumUser, Report, Stats, Thread } from "./types";
+import type { Author, Comment, ForumStore, ForumUser, ProductReview, Report, Stats, Thread } from "./types";
 
 /**
  * Production store. Accounts live in Supabase Auth and content in Postgres.
@@ -62,6 +62,8 @@ const toThread = (r: ThreadRow): Thread => ({ id: r.id, modelId: r.model_id, tit
 type CommentRow = { id: string; target: string; body: string; status: "visible" | "hidden"; created_at: string; author: Profile | null };
 const toComment = (r: CommentRow, showHidden: boolean): Comment =>
   ({ id: r.id, target: r.target, body: showHidden || r.status === "visible" ? r.body : "", status: r.status, createdAt: r.created_at, author: asAuthor(r.author) });
+
+const TABLE = { thread: "forum_threads", comment: "forum_comments", review: "product_reviews" } as const;
 
 export const supabaseStore: ForumStore = {
   name: "supabase",
@@ -172,12 +174,28 @@ export const supabaseStore: ForumStore = {
     return { threads: ms(check(t) ?? []), comments: ms(check(c) ?? []) };
   },
 
+  async listReviews(product, includeHidden) {
+    let q = db().from("product_reviews").select(`id,product,rating,car,body,status,created_at,${AUTHOR}`).eq("product", product).order("created_at", { ascending: false }).limit(200);
+    if (!includeHidden) q = q.eq("status", "visible");
+    const rows = check(await q) as unknown as { id: string; product: string; rating: 1 | 2 | 3 | 4 | 5; car: string; body: string; status: "visible" | "hidden"; created_at: string; author: Profile | null }[];
+    return rows.map((r): ProductReview => ({ id: r.id, product: r.product, rating: r.rating, car: r.car, body: r.body, status: r.status, createdAt: r.created_at, author: asAuthor(r.author) }));
+  },
+
+  async hasReviewed(product, userId) {
+    const row = check(await db().from("product_reviews").select("id").eq("product", product).eq("author_id", userId).maybeSingle());
+    return !!row;
+  },
+
+  async addReview({ product, authorId, rating, car, body }) {
+    check(await db().from("product_reviews").insert({ product, author_id: authorId, rating, car, body }));
+  },
+
   async setHidden(kind, id, hidden) {
-    check(await db().from(kind === "thread" ? "forum_threads" : "forum_comments").update({ status: hidden ? "hidden" : "visible" }).eq("id", id));
+    check(await db().from(TABLE[kind]).update({ status: hidden ? "hidden" : "visible" }).eq("id", id));
   },
 
   async remove(kind, id) {
-    check(await db().from(kind === "thread" ? "forum_threads" : "forum_comments").delete().eq("id", id));
+    check(await db().from(TABLE[kind]).delete().eq("id", id));
   },
 
   async createReport({ kind, ref, path, reason, details, reporterId, contact }) {
