@@ -2,7 +2,7 @@ import { CarFront, ClipboardList, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { CarBar } from "@/components/car-picker";
 import { Hero } from "@/components/hero";
-import { MakeTiles } from "@/components/make-tiles";
+// import { MakeTiles } from "@/components/make-tiles"; // with Shop by make, below
 import { Shelf } from "@/components/shelf";
 import { ShortcutRail } from "@/components/shortcut-rail";
 import { CATEGORIES, PRODUCTS } from "@/data/products";
@@ -25,10 +25,12 @@ export default function Home() {
     <>
       <Hero />
       <CarBar />
+      {/* Shop by make is off while only BMW is on sale. Put it back when more makes are live.
       <section className="wrap block">
         <div className="sec-h"><h2>Shop by make</h2></div>
         <MakeTiles />
       </section>
+      */}
       <section className="wrap block" aria-label="Categories">
         <ShortcutRail categories={CATEGORIES} />
       </section>

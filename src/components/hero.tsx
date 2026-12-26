@@ -11,7 +11,8 @@ const SLIDES = [
   { title: "Parts that fit the car you drive", text: "Pick your car once and we show only the parts that fit it.", cta: "", href: "", image: "disco" },
   { title: "Rattle on a cold start?", text: "Timing chain kits with guides and tensioner, before the chain jumps.", cta: "See timing chain kits", href: "/search?q=timing+chain+kit", image: "corrente" },
   { title: "Losing coolant?", text: "Water pumps, thermostat housings and pipes for the known leak points.", cta: "See cooling parts", href: "/category/cooling", image: "termostato" },
-  { title: "One corner low by morning?", text: "Air springs for Range Rover, Cayenne, Panamera, GLE and Rolls-Royce.", cta: "See air springs", href: "/search?q=air+spring", image: "bolsa" },
+  // Off while only BMW is on sale: none of these air springs fit a BMW we list.
+  // { title: "One corner low by morning?", text: "Air springs for Range Rover, Cayenne, Panamera, GLE and Rolls-Royce.", cta: "See air springs", href: "/search?q=air+spring", image: "bolsa" },
 ];
 
 export function Hero() {

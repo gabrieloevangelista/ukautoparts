@@ -1,6 +1,6 @@
 import type { Category, CategoryId, DepartmentId, ImageId, MakeId, Product } from "./types";
 import { GUIDE_PRICES } from "./prices";
-import { ENGINES, MODELS } from "./vehicles";
+import { ENGINES, isLiveMake, MODELS } from "./vehicles";
 
 export const DEPARTMENTS: { id: DepartmentId; name: string }[] = [
   { id: "powertrain", name: "Engine bay" },
@@ -9,10 +9,11 @@ export const DEPARTMENTS: { id: DepartmentId; name: string }[] = [
 ];
 
 export const CATEGORIES: Category[] = [
+  // Kits first, ahead of Engine, in the menu and everywhere categories are listed.
+  { id: "service-kits", name: "Kits", department: "powertrain", image: "kit-servico", description: "Service, filter and cooling kits matched to your engine, so everything for the job comes in one order." },
   { id: "engine", name: "Engine", department: "powertrain", image: "corrente", description: "Timing chains, rocker covers, gaskets, pistons and engine internals." },
   { id: "cooling", name: "Cooling", department: "powertrain", image: "bomba", description: "Water pumps, thermostats, coolant pipes and hoses." },
   { id: "oil-and-filters", name: "Oil and filters", department: "powertrain", image: "filtro", description: "Engine oil, service kits, filter housings and oil coolers." },
-  { id: "service-kits", name: "Kits", department: "powertrain", image: "kit-servico", description: "Service, filter and cooling kits matched to your engine, so everything for the job comes in one order." },
   { id: "ignition-and-fuel", name: "Ignition and fuel", department: "powertrain", image: "ignicao", description: "Coils, spark plugs and high-pressure fuel pumps." },
   { id: "turbo-and-intake", name: "Turbo and intake", department: "powertrain", image: "turbo", description: "Charge pipes, turbochargers, PCV valves and intake parts." },
   { id: "gearbox-and-drivetrain", name: "Gearbox", department: "chassis", image: "embreagem", description: "Clutches, mechatronic units, transfer cases and gearbox service kits." },
@@ -36,8 +37,11 @@ interface Entry {
   featured?: boolean;
 }
 
+const liveEngines = new Set(ENGINES.map((x) => x.id));
+const liveModels = new Set(MODELS.map((x) => x.id));
+
 const makesOf = (e: Entry): MakeId[] =>
-  e.makes ?? [
+  e.makes?.filter(isLiveMake) ?? [
     ...new Set([
       ...ENGINES.filter((x) => e.engines?.includes(x.id)).map((x) => x.make),
       ...MODELS.filter((x) => e.models?.includes(x.id)).map((x) => x.make),
@@ -46,7 +50,7 @@ const makesOf = (e: Entry): MakeId[] =>
 
 const list = (category: CategoryId, entries: Entry[]): Product[] =>
   entries.map((e) => ({
-    slug: e.slug, name: e.name, category, image: e.image, makes: makesOf(e), engines: e.engines ?? [], models: e.models ?? [],
+    slug: e.slug, name: e.name, category, image: e.image, makes: makesOf(e), engines: (e.engines ?? []).filter((id) => liveEngines.has(id)), models: (e.models ?? []).filter((id) => liveModels.has(id)),
     summary: e.summary, includes: e.includes ?? [], symptoms: e.symptoms, replaceWith: e.replaceWith ?? [], price: null, guide: GUIDE_PRICES[e.slug]?.pence ?? null, featured: e.featured ?? false,
   }));
 
@@ -64,7 +68,7 @@ const SERVICE_DUE = ["Service due on the dash", "Time or mileage since the last 
 const SERVICE_BOX = ["Oil filter element with seals", "Sump plug washer", "Engine air filter", "Cabin filter"];
 const FILTER_BOX = ["Oil filter element with seals", "Engine air filter", "Cabin filter"];
 
-export const PRODUCTS: Product[] = [
+const ALL_PRODUCTS: Product[] = [
   ...list("engine", [
     { slug: "bmw-n20-timing-chain-kit", name: "Timing chain kit for BMW N20", image: "corrente", engines: ["bmw-n20"], summary: "Chain, guides, tensioner and sprockets. Replaces the plastic guides that wear on engines built before 2015.", symptoms: CHAIN, replaceWith: ["bmw-n20-rocker-cover"], featured: true },
     { slug: "bmw-n20-rocker-cover", name: "Rocker cover and gasket for BMW N13 and N20", image: "tampa", engines: ["bmw-n13", "bmw-n20"], summary: "Complete cover with gasket and bolts, for when the original warps and leaks oil.", symptoms: OIL_LEAK },
@@ -166,3 +170,6 @@ export const PRODUCTS: Product[] = [
     { slug: "porsche-dash-and-door-leather", name: "Dash and door trim panel for Porsche", image: "puxador", models: chassis("981", "991", "95b"), summary: "Replacement trim for panels where the leather has lifted. Tell us the colour code.", symptoms: ["Leather lifts at the edges", "Bubbles on top of the dash"] },
   ]),
 ];
+
+/** Only parts that fit a make on sale (see LIVE_MAKES). The others stay listed above, ready to come back. */
+export const PRODUCTS = ALL_PRODUCTS.filter((p) => p.makes.length > 0);

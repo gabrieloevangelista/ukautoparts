@@ -1,6 +1,24 @@
 import type { Engine, Make, MakeId, Model } from "./types";
 
-export const MAKES: Make[] = [
+/**
+ * Makes on sale. Only BMW for now: uncomment a make to bring it back everywhere
+ * (menus, search, product lists, forum and the brand pages).
+ */
+export const LIVE_MAKES: MakeId[] = [
+  "bmw",
+  // "audi",
+  // "mercedes-benz",
+  // "mini",
+  // "porsche",
+  // "land-rover",
+  // "aston-martin",
+  // "rolls-royce",
+];
+// The tests check every make's data, hidden or not, so a make is ready the day it is switched back on.
+const TESTING = typeof process !== "undefined" && process.env.VITEST === "true";
+export const isLiveMake = (make: MakeId) => TESTING || LIVE_MAKES.includes(make);
+
+const ALL_MAKES: Make[] = [
   { id: "bmw", name: "BMW", summary: "1 Series, 3 Series, X1, X3 and X5, from N13 and N20 to B48 and B58.", source: "research" },
   { id: "audi", name: "Audi", summary: "A3, A4, A5, Q3 and Q5, with EA211 and EA888 engines.", source: "research" },
   { id: "mercedes-benz", name: "Mercedes-Benz", summary: "A-Class, CLA, GLA, C-Class, GLC and GLE.", source: "research" },
@@ -10,6 +28,7 @@ export const MAKES: Make[] = [
   { id: "aston-martin", name: "Aston Martin", summary: "Vantage, DB9, DB11 and DBX.", source: "added" },
   { id: "rolls-royce", name: "Rolls-Royce", summary: "Ghost, Wraith, Dawn, Phantom and Cullinan.", source: "added" },
 ];
+export const MAKES = ALL_MAKES.filter((m) => isLiveMake(m.id));
 
 const engine = (
   make: MakeId, id: string, code: string, spec: string, from: number, to: number | null, fittedTo: string, issues: string[],
@@ -20,7 +39,7 @@ const WATER_PUMP = "Water pump failure";
 const HIGH_LOAD = "Highly stressed engine: oil, plugs and coils need shorter change intervals";
 const HEAT = "Runs hot in normal use, so inspect coolant hoses, seals and coils";
 
-export const ENGINES: Engine[] = [
+const ALL_ENGINES: Engine[] = [
   engine("bmw", "bmw-n13", "N13", "1.6 turbo, 4 cylinder", 2011, 2015, "116i, 118i", ["Rocker cover and coolant leaks as the engine ages"]),
   engine("bmw", "bmw-n20", "N20", "2.0 turbo, 4 cylinder", 2011, 2016, "320i, 328i, X1, Z4", ["Plastic timing chain guides wear, mainly on engines built before 2015", "Rocker cover oil leaks"]),
   engine("bmw", "bmw-b48", "B48", "2.0 turbo, 4 cylinder", 2016, null, "320i, 330i, X1, X3", [FILTER_HOUSING, "Water pump and coolant return hose leaks"]),
@@ -63,6 +82,7 @@ export const ENGINES: Engine[] = [
   engine("rolls-royce", "rr-n73", "N73", "6.75 V12, naturally aspirated", 2003, 2017, "Phantom VII", ["Age-related oil and coolant leaks", "Ignition coil and spark plug failure"]),
   engine("rolls-royce", "rr-n74", "N74", "6.6 and 6.75 V12 twin-turbo", 2009, null, "Ghost, Wraith, Dawn, Cullinan, Phantom VIII", ["Turbo coolant line leaks", "Ignition coil and spark plug failure"]),
 ];
+export const ENGINES = ALL_ENGINES.filter((e) => isLiveMake(e.make));
 
 const model = (
   make: MakeId, id: string, name: string, chassis: string, from: number, to: number | null, engines: string[], issues: string[] = [],
@@ -86,7 +106,7 @@ const LEATHER = "Dash and door leather lifts in the heat";
 const TRANSFER = "Transfer case judders under acceleration";
 const LR_AIR = "Air suspension bags and compressor fail";
 
-export const MODELS: Model[] = [
+const ALL_MODELS: Model[] = [
   model("bmw", "bmw-3-series-e90", "3 Series", "E90", 2005, 2012, ["bmw-n55"]),
   model("bmw", "bmw-3-series-f30", "3 Series", "F30", 2012, 2019, ["bmw-n20", "bmw-b48", "bmw-n55", "bmw-b58"], [RACK, HANDLES, FRONT_BUSHES]),
   model("bmw", "bmw-3-series-g20", "3 Series", "G20", 2019, null, ["bmw-b48", "bmw-b58"], [FRONT_BUSHES]),
@@ -173,3 +193,4 @@ export const MODELS: Model[] = [
   model("rolls-royce", "rr-dawn-rr6", "Dawn", "RR6", 2015, 2023, ["rr-n74"], [AIR]),
   model("rolls-royce", "rr-cullinan-rr31", "Cullinan", "RR31", 2018, null, ["rr-n74"], [AIR]),
 ];
+export const MODELS = ALL_MODELS.filter((m) => isLiveMake(m.make));

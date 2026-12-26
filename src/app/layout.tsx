@@ -13,9 +13,10 @@ const display = Sofia_Sans_Extra_Condensed({ subsets: ["latin"], variable: "--fo
 const plate = Sofia_Sans_Condensed({ subsets: ["latin"], weight: "700", variable: "--font-plate" });
 
 export const metadata: Metadata = {
-  title: { default: `${SHOP_LABEL} for BMW, Audi, Mercedes-Benz, MINI and Porsche`, template: `%s | ${SHOP_LABEL}` },
-  description:
-    "Find parts for BMW, Audi, Mercedes-Benz, MINI, Porsche, Land Rover, Aston Martin and Rolls-Royce by model, engine or symptom.",
+  // Only BMW for now. With the other makes back on, the full wording was:
+  // title "for BMW, Audi, Mercedes-Benz, MINI and Porsche" and description "Find parts for BMW, Audi, Mercedes-Benz, MINI, Porsche, Land Rover, Aston Martin and Rolls-Royce by model, engine or symptom."
+  title: { default: `${SHOP_LABEL} for BMW`, template: `%s | ${SHOP_LABEL}` },
+  description: "Find BMW parts by model, engine or symptom.",
   // Stays out of search engines until the shop has a name.
   robots: SHOP.name ? undefined : { index: false, follow: false },
 };
