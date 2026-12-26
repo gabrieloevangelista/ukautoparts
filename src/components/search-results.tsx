@@ -13,7 +13,7 @@ export function SearchResults() {
     <>
       <header className="page-h">
         <h1>{q ? `Results for “${q}”` : "Search parts"}</h1>
-        {!q && <p>Use the search box above. Try an engine code such as N55, a chassis such as W176, or a symptom.</p>}
+        {!q && <p>Use the search box above. Try an engine code such as N55, a chassis such as F30, or a symptom.</p>}
       </header>
       {found.length > 0 ? (
         <div className="panel"><ProductList key={q} products={found} /></div>

@@ -115,7 +115,7 @@ export function SearchBar() {
             </div>
           ))}
         </div>
-        {!items.length && <p>No matches for “{query.trim()}”. Try an engine code such as N55 or a chassis such as W176.</p>}
+        {!items.length && <p>No matches for “{query.trim()}”. Try an engine code such as N55 or a chassis such as F30.</p>}
       </div>
       <span className="sr-only" role="status">{open && typed ? `${items.length || "No"} ${items.length === 1 ? "suggestion" : "suggestions"}` : ""}</span>
     </form>
